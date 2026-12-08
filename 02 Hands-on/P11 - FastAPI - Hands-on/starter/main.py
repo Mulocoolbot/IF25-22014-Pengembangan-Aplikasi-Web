@@ -1,6 +1,14 @@
 from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel, Field
 
 app = FastAPI(title="API KRS")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:3000"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 A = 8
 
@@ -36,6 +44,20 @@ def detail_matkul(kode: str):
     raise HTTPException(status_code=404, detail="Mata kuliah tidak ditemukan")
 
 
-# TODO 3: model MatkulIn dan POST /matkul (201, 409 bila kode sudah ada)
+class MatkulIn(BaseModel):
+    kode: str = Field(pattern=r"^IF\d{2}-\d{5}$")
+    nama: str = Field(min_length=3)
+    sks: int = Field(ge=1, le=6)
+
+
+@app.post("/matkul", status_code=201)
+def tambah_matkul(item: MatkulIn):
+    for m in DATA:
+        if m["kode"] == item.kode:
+            raise HTTPException(status_code=409, detail="Kode mata kuliah sudah ada")
+    baru = item.model_dump()
+    DATA.append(baru)
+    return baru
+
+
 # TODO 4: PUT /matkul/{kode} dan DELETE /matkul/{kode} (204)
-# TODO tingkat 3: CORSMiddleware untuk http://localhost:3000

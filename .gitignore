@@ -5,3 +5,6 @@ RPS_MK_IF25-22014.pdf
 .DS_Store
 .venv/
 __pycache__/
+node_modules/
+.next/
+.env
